@@ -12,10 +12,23 @@ import os
 ENTRY = "Fixed: snooze pressed 9 times in 12 minutes. Root cause: the button works. The user does not."
 
 
+def validate_entry(text):
+    """Validate a release-notes entry.
+
+    Rules: 1-160 characters, not only whitespace, and no newline at
+    either end. Raises ValueError with a clear message on failure.
+    """
+    if not 1 <= len(text) <= 160:
+        raise ValueError("entry must be 1-160 characters, got %d" % len(text))
+    if not text.strip():
+        raise ValueError("entry must not be only whitespace")
+    if text.startswith("\n") or text.endswith("\n"):
+        raise ValueError("entry must not start or end with a newline")
+    return text
+
+
 def main():
-    text = ENTRY
-    assert 1 <= len(text) <= 160, "entry must be 1-160 characters"
-    assert text.strip(), "entry must not be only whitespace"
+    text = validate_entry(ENTRY)
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8") as f:
         f.write(text)
